@@ -27,17 +27,15 @@ def time_to_pay(debts, payment_amount):
     overflow = 0 # if payment makes card debt 0, overflow will go to next card
     while (num_debts > 0):
         num_months += 1
-        # find the highest debt card
-        max_index = 0
-        for i in range(num_debts):
-            if (debts_copy[i].amount == 0):
-                continue
-            if (debts_copy[i].rate > debts_copy[max_index].rate):
-                max_index = i
-        overflow = debts_copy[max_index].pay_balance(overflow + payment_amount)
-        if (debts_copy[max_index].amount == 0):
-            num_debts -= 1
-        for i in range(num_debts):
+        max_index = get_next_card(debts_copy)
+        overflow = debts_copy[max_index].pay_balance(payment_amount)
+        while (overflow != 0 and num_debts > 0):
+            if (debts_copy[max_index].amount == 0):
+                num_debts -= 1
+                max_index = get_next_card(debts_copy)
+            overflow = debts_copy[max_index].pay_balance(overflow)
+        
+        for i in range(len(debts_copy)):
             debts_copy[i].add_interest(12)
         
         print(f"After month {num_months}:")
@@ -47,6 +45,15 @@ def time_to_pay(debts, payment_amount):
             print(f"Card {i} rate: {debts_copy[i].rate}")
     return num_months
         
+def get_next_card(debts):
+    max_index = 0
+    for i in range(len(debts)):
+        if (debts[i].amount == 0):
+            continue
+        if (debts[i].rate > debts[max_index].rate):
+            max_index = i
+    return max_index
+
 # testing purposes
 debt1 = Debt(900, 15, debts)
 debt2 = Debt(600, 20, debts)
@@ -56,7 +63,7 @@ print(f"Card 0 rate: 15")
 print("Card 1 balance: 600")
 print("Card 1 rate: 20")
 
-print(time_to_pay(debts, 200))
+print(time_to_pay(debts, 800))
 
 
 # uvicorn main:app --refresh
